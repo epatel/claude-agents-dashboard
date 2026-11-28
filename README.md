@@ -1,3 +1,5 @@
+[![Code health](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/epatel/claude-agents-dashboard/badges/aihealth.json)](https://github.com/epatel/ai-health)
+
 <a href="https://claude.ai"><img src="made-with-claude.png" height="32" alt="Made with Claude"></a>
 
 <img src="screenshot.jpg" height="420" alt="Screenshot">
