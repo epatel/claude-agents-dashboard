@@ -14,7 +14,8 @@ claude-agents-dashboard-e2e-test/
 docs/superpowers/
 .claude/*
 !.claude/skills/
-!.claude/agent-setup.json
+!.claude/commands/
+!.claude/scripts/
 !.claude/settings.json
 graphify-out/
 

@@ -1,0 +1,89 @@
+{
+  "org": {
+    "commit": "504b98f2e99523311cd0f51f0ed6adfcb4abe87d",
+    "label": "HEAD",
+    "ref": null,
+    "repo": "epatel/ast-repo",
+    "set": "default"
+  },
+  "sources": {
+    "agent-skills": {
+      "commit": "ad8dcb5df1e45b86cd334bd045a834eb76584c82",
+      "label": "v2026.12.05.2",
+      "ref": "latest-tag",
+      "repo": "epatel/agent-skills"
+    },
+    "org": {
+      "commit": "504b98f2e99523311cd0f51f0ed6adfcb4abe87d",
+      "label": "HEAD",
+      "ref": null,
+      "repo": "."
+    },
+    "project-setup": {
+      "commit": "fdfe28fed8bd8a1fd478dd32bf4d2c407346eaba",
+      "label": "v1.1.1",
+      "ref": "latest-tag",
+      "repo": "epatel/project-setup"
+    }
+  },
+  "tools": {
+    "agent-skills:skill/double-check": {
+      "commit": "ad8dcb5df1e45b86cd334bd045a834eb76584c82",
+      "dest": ".claude/skills/double-check",
+      "hash": "sha256:cd7a54811598ace522f3c9dba5828cd04c5aed2ccb0eb1a4db9fbf0b4c4f254b",
+      "path": "double-check",
+      "tree": "d8db7df70f2b4920a8e6f3335137ed68784d6f03"
+    },
+    "agent-skills:skill/dx-boost": {
+      "commit": "ad8dcb5df1e45b86cd334bd045a834eb76584c82",
+      "dest": ".claude/skills/dx-boost",
+      "hash": "sha256:da1d6ab53b1f567e14ed3fc6391eebed8606c0afc3004cc43a072923bddd01f7",
+      "path": "dx-boost",
+      "tree": "5e4ce0da31a6989aff61ee11bafc55a495255428"
+    },
+    "agent-skills:skill/review-agentic-setup": {
+      "commit": "ad8dcb5df1e45b86cd334bd045a834eb76584c82",
+      "dest": ".claude/skills/review-agentic-setup",
+      "hash": "sha256:d08b3de25ccfd72280083973178348e48687deb9b0ca222a8e8257dfdc0b6e3d",
+      "path": "review-agentic-setup",
+      "tree": "1d36b0551513c9f9867842bbb2dfa464a3978468"
+    },
+    "agent-skills:skill/ste-writing": {
+      "commit": "ad8dcb5df1e45b86cd334bd045a834eb76584c82",
+      "dest": ".claude/skills/ste-writing",
+      "hash": "sha256:d5911294e0920509053da16a24d08d837befa62a85593358fdf0c55859cdeff0",
+      "path": "ste-writing",
+      "tree": "9d0da8aa116850bc96b643eb9599f736aea0a587"
+    },
+    "org:card/agent-setup": {
+      "commit": "504b98f2e99523311cd0f51f0ed6adfcb4abe87d",
+      "dest": "cards/agent-setup.md",
+      "hash": "sha256:640e46becbde79c45c74535ddec6a6fa5ac7734cabef2ab855cd111f47a341a7",
+      "path": "cards/agent-setup.md",
+      "tree": "f4d493f30f5fd842b396776e9c0cea98f60b2c43",
+      "trigger": "adding, changing or updating a skill, command, script or card"
+    },
+    "org:command/check-agent-docs": {
+      "commit": "504b98f2e99523311cd0f51f0ed6adfcb4abe87d",
+      "dest": ".claude/commands/check-agent-docs.md",
+      "hash": "sha256:582f50d6d01cf8ea44b13b091fd05723bdae47139681a10c9bc82f1146a1bedb",
+      "path": "commands/check-agent-docs.md",
+      "tree": "99c4fc63b56fed7da4c3bfe6902df4ef03882d8a"
+    },
+    "org:script/check-agent-docs.py": {
+      "commit": "504b98f2e99523311cd0f51f0ed6adfcb4abe87d",
+      "dest": ".claude/scripts/check-agent-docs.py",
+      "hash": "sha256:0a8a7056f5cd7128b8501b7e68f3b4ad280d8e215088ade1cca8a3f1f962f39f",
+      "path": "scripts/check-agent-docs.py",
+      "tree": "ab47cfcf56d81f8d6d7c28f3f931524861b63623"
+    },
+    "project-setup:skill/project-setup": {
+      "commit": "fdfe28fed8bd8a1fd478dd32bf4d2c407346eaba",
+      "dest": ".claude/skills/project-setup",
+      "hash": "sha256:33d33ea352ae47f086484e6e7a2cae6623e842a79fede2bb58f53e69fc54d1b4",
+      "path": "skills/project-setup",
+      "tree": "e3676298eab7f6b0f9b8e7c5ba5eeb7a2906a826"
+    }
+  },
+  "version": 1
+}

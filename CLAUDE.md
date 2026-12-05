@@ -52,3 +52,7 @@ Project setup lives in setup-todo-list.md. Don't run setup doctor unless asked; 
 - `aihealth scan .` gives an overview of the codebase.
 - A full `./run-tests.sh` (no test path) also fails if the score drops below the floors in
   `HEALTH_FLOORS` in `run-tests.sh` (project 9.5, `src/` 9.6); `AIHEALTH_GATE=0` skips that check.
+
+## Cards
+
+@CARDS.md

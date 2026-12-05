@@ -1,0 +1,15 @@
+# ast (AI setup tool) config. Commit this file and ast.lock with the project.
+# Declined ai.memention.net patterns: feature-first, feature-first-advanced, two-tier, standing-defaults, hooks-over-prose, skill:minimal-repro, plugin:example-skills@anthropic-agent-skills, plugin:document-skills@anthropic-agent-skills
+version = 1
+
+[org]
+repo = "epatel/ast-repo"
+set = "default"
+
+[tools]
+add = [
+    "agent-skills:skill/ste-writing",
+    "agent-skills:skill/double-check",
+    "project-setup:skill/project-setup",
+    "agent-skills:skill/dx-boost",
+]
