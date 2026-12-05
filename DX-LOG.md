@@ -8,7 +8,7 @@ Priority = Frequency × Pain × Reach ÷ Cost, each scored 1–3, so priority ra
 | ID | Pain point (in the developer's words) | Journey | Source | Evidence | Freq | Pain | Reach | Cost | Priority | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | DX-12 | If an upstream release breaks a fresh install while nobody is pushing, nobody finds out until a user hits it | Keep it healthy | tried | Cycle 1: a fresh install failed 130 tests while local venvs passed; CI only runs on push/PR | 1 | 3 | 2 | 1 | 6 | done |
-| DX-3 | When something misbehaves there's no way to get more detail: logging is fixed at INFO | Debug it | inspected | `src/main.py:212`, `src/manage.py:12`; no option in `run.sh`, no env var in `src/` | 2 | 1 | 2 | 1 | 4 | open |
+| DX-3 | When something misbehaves there's no way to get more detail: logging is fixed at INFO | Debug it | inspected | `src/main.py:212`, `src/manage.py:12`; no option in `run.sh`, no env var in `src/` | 2 | 1 | 2 | 1 | 4 | done |
 | DX-13 | The release steps (bump `wrappers/macos/VERSION`, tag, write notes) aren't written down anywhere | Ship it | inspected | Release commits change only `VERSION`; no release section in the README | 1 | 1 | 1 | 1 | 1 | open |
 | DX-5 | Python edits need a manual `run.sh` restart, which can also drop running agents | Make a change | inspected | No reload option; the developer doesn't feel this as pain (2026-12-05) | 3 | 1 | 1 | 2 | 1.5 | open |
 | DX-10 | No easy way to find out what's slow | Debug it | inspected | No profiling scripts; low relevance for a local tool | 1 | 1 | 1 | 2 | 0.5 | open |
@@ -27,6 +27,16 @@ Status: `open`, `picked`, `done`, `dropped` (with a reason in History).
 ## History
 
 Newest entry first.
+
+### Cycle 4: 2026-12-05: LOG_LEVEL for more detail (DX-3)
+- **Journey:** Debug it
+- **Problem:** when something misbehaves there's no way to get more detail; logging is fixed at INFO.
+- **Before → target:** no knob → one documented env var, with a clear message on a typo.
+- **Change:** `src/main.py` reads `LOG_LEVEL` (DEBUG, INFO, WARNING, ERROR; default INFO) for app, library and uvicorn logging. An unknown value prints `⚠️ Unknown LOG_LEVEL='LOUD'; use one of … Using INFO.` One line in the README next to the run options. 3 unit tests.
+- **Found while trying:** only 2 `logger.debug` calls exist in `src/`, so a dashboard-only level would have shown almost nothing new. The level applies to libraries too (aiosqlite, the agent SDK, uvicorn), which is where the detail is.
+- **New for developers to know or do:** nothing required; `LOG_LEVEL=DEBUG` is opt-in.
+- **Result:** tried against a scratch project: default 0 DEBUG lines, `LOG_LEVEL=DEBUG` 57 in the first 12 s (aiosqlite, migrations, …), `LOG_LEVEL=loud` warns and uses INFO. Tests 1,453 passed, gate ok, `src/main.py` health 9.42 → 9.43. Debug it 5.5 → 7.0.
+- **Side note:** `print()` output (banner, warning) is lost if the server is killed while stdout goes to a file; terminals are unaffected.
 
 ### Cycle 3: 2026-12-05: weekly fresh-install run (DX-12)
 - **Journey:** Keep it healthy

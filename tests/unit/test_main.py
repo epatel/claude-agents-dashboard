@@ -294,6 +294,25 @@ class TestMainUvicornCall:
         _, kwargs = mock_uvicorn_run.call_args
         assert kwargs["port"] == 8000
 
+    def test_uvicorn_run_log_level_defaults_to_info(self, tmp_path, monkeypatch):
+        monkeypatch.delenv("LOG_LEVEL", raising=False)
+        mock_uvicorn_run, _, _, _ = _run_main(tmp_path)
+        _, kwargs = mock_uvicorn_run.call_args
+        assert kwargs["log_level"] == "info"
+
+    def test_uvicorn_run_log_level_from_env(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("LOG_LEVEL", "debug")
+        mock_uvicorn_run, _, _, _ = _run_main(tmp_path)
+        _, kwargs = mock_uvicorn_run.call_args
+        assert kwargs["log_level"] == "debug"
+
+    def test_unknown_log_level_warns_and_uses_info(self, tmp_path, monkeypatch, capsys):
+        monkeypatch.setenv("LOG_LEVEL", "loud")
+        mock_uvicorn_run, _, _, _ = _run_main(tmp_path)
+        _, kwargs = mock_uvicorn_run.call_args
+        assert kwargs["log_level"] == "info"
+        assert "Unknown LOG_LEVEL='LOUD'" in capsys.readouterr().out
+
     def test_create_app_called_with_target_and_data_dir(self, tmp_path):
         _, _, mock_create_app, _ = _run_main(tmp_path)
         mock_create_app.assert_called_once()

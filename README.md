@@ -51,6 +51,8 @@ run.sh [target] [options]
   --ui-map         Enable PROJECT_MAP overlays (Cmd+Shift+M)
 ```
 
+For more detail when something misbehaves, set `LOG_LEVEL=DEBUG` (also `WARNING`, `ERROR`; default `INFO`): `LOG_LEVEL=DEBUG ./run.sh /path/to/project`.
+
 The target and the options can come in any order — `run.sh --port 8100 /path/to/project` and `run.sh /path/to/project --port 8100` are the same. `run.sh` no longer mistakes an option value for the target path.
 
 ### Make targets

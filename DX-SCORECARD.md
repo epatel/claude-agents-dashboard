@@ -14,7 +14,7 @@ Scored with the developer-journey rubric from 2026-12-05. Earlier scores used a 
 | 2 | Understand the code | 8.3 I | Warning | CLAUDE.md + card routing + ARCHITECTURE card + `docs/item-states.md`; README is 740 lines |
 | 3 | Make a change | 7.0 I | Warning | Frontend edits: refresh. Python edits: restart `run.sh` (not felt as pain) |
 | 4 | Check it | 8.8 T (39 s local, ~2 min CI) | Warning | One command, one test via a path or `-k`, health gate, CI on push/PR; E2E costs tokens |
-| 5 | Debug it | 5.5 I | Warning | Logging fixed at INFO; no debug option or env var; no debugger setup |
+| 5 | Debug it | 5.5 I → 7.0 T | Warning | `LOG_LEVEL=DEBUG ./run.sh` for detail (tried); no debugger setup |
 | 6 | Ship it | 7.3 I | Warning | A release is a 1-line `wrappers/macos/VERSION` bump + tag + notes; the steps aren't written down |
 | 7 | Keep it healthy | 7.5 I → 7.8 I | Warning | aihealth 9.80, delta before commits, gate in tests + CI; deps `>=` (one capped); weekly fresh-install CI run catches upstream breakage |
 | 8 | Work together | n/a | | Solo project (0 issues, 0 PRs) |
@@ -29,7 +29,7 @@ Cell format: `6.2 I` or `2.8 T (23 min, 14 steps)`. Use `n/a` for journeys that 
 | Understand the code | 9 | 8 | 8 | 8 | `CLAUDE.md`, `AGENT_FILES/CARDS/README.md` (load-when routing), `ARCHITECTURE.md`; README is long and mixes user and contributor docs |
 | Make a change | 7 | 7 | 6 | 8 | No bundler (JS: refresh); no reload for Python; the developer reports no pain here |
 | Check it | 9 | 9 | 8 | 9 | `./run-tests.sh`: 1,450 passed in 39 s, 0 flaky; `tests.yml` green on push (~2 min); `make test_filter F=` |
-| Debug it | 5 | 5 | 6 | 6 | `logging.basicConfig(level=logging.INFO)` in `src/main.py:212`; no `--debug`/`LOG_LEVEL`; no `.vscode` launch config |
+| Debug it | 7 | 7 | 7 | 7 | After DX-3: `LOG_LEVEL` env var (README), clear warning on typos, library + uvicorn detail; no `.vscode` launch config. Before: 5, 5, 6, 6 |
 | Ship it | 6 | 7 | 8 | 8 | `git show v1.5.4`: 1 file (`VERSION`); `gh release list`: short hand-written notes; no release section in the docs |
 | Keep it healthy | 8 | 7 | 8 | 8 | `aihealth scan .` 9.80; CLAUDE.md asks for `aihealth delta`; `requirements.txt` `>=` with the `opentelemetry-api<1.46` cap; CI also runs weekly on a fresh install (DX-12) |
 | Work together | n/a | n/a | n/a | n/a | `gh issue list` / `gh pr list`: 0 |

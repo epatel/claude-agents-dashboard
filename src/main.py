@@ -205,11 +205,23 @@ def _print_banner(args, target_project: Path, repos, port: int) -> None:
         print(f"🗺  UI map overlays enabled (AGENT_FILES/CARDS/PROJECT_MAP.md)")
 
 
-def _configure_logging() -> None:
+_LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
+
+
+def _log_level() -> str:
+    """The LOG_LEVEL environment variable (default INFO), e.g. `LOG_LEVEL=DEBUG ./run.sh`."""
+    level = os.environ.get("LOG_LEVEL", "INFO").strip().upper()
+    if level not in _LOG_LEVELS:
+        print(f"⚠️  Unknown LOG_LEVEL={level!r}; use one of {', '.join(_LOG_LEVELS)}. Using INFO.")
+        return "INFO"
+    return level
+
+
+def _configure_logging(level: str) -> None:
     import logging
 
-    # Configure app logging to match uvicorn's INFO level
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s - %(message)s")
+    # App and library logging at the same level as uvicorn's
+    logging.basicConfig(level=level, format="%(levelname)s:     %(name)s - %(message)s")
 
     # Suppress noisy polling endpoint from access logs
     class _QuietStatsFilter(logging.Filter):
@@ -242,7 +254,8 @@ def main():
     import uvicorn
     from .web.app import create_app
 
-    _configure_logging()
+    log_level = _log_level()
+    _configure_logging(log_level)
 
     # Register cleanup handlers to kill child processes (Claude agents) on exit.
     # This prevents orphaned processes when the macOS wrapper terminates the server.
@@ -251,7 +264,7 @@ def main():
     atexit.register(_kill_child_processes)
 
     app = create_app(target_project, data_dir, experimental=args.experimental, repos=repos, ui_map=args.ui_map)
-    uvicorn.run(app, host=host, port=port)
+    uvicorn.run(app, host=host, port=port, log_level=log_level.lower())
 
 
 if __name__ == "__main__":
