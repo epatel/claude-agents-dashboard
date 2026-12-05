@@ -25,7 +25,6 @@ Standard and used the standard way: read the code and apply the usual idioms. Th
 ./run-tests.sh                      # All tests (unit/integration/smoke — count in CARDS/TESTING.md)
 ./run-tests.sh tests/unit/test_x.py -k name  # One file / dir / test (any path narrows the run)
 ./run-e2e-tests.sh                  # E2E tests (Node Playwright, spawns agents)
-make lock                           # After editing requirements*.in: recompile the pinned requirements*.txt (never edit those by hand)
 ```
 
 Server binds to `127.0.0.1:8000` (auto-increments up to 8019).

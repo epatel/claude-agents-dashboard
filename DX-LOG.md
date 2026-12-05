@@ -7,9 +7,9 @@ Priority = Frequency × Pain × Reach ÷ Effort, with each factor scored 1–3, 
 | ID | Pain point | Area | Evidence | Freq | Pain | Reach | Effort | Priority | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | DX-1 | No CI runs the 1,450 tests or the code-health gate; every push to main (67 in 30 days, no PRs) relies on someone having run them locally | CI | `.github/workflows/` has only `aihealth-badge.yml`; `./run-tests.sh` takes 39 s and already includes the gate | 3 | 2 | 2 | 1 | 12 | done |
-| DX-2 | Nothing keeps dependencies or the SHA-pinned actions up to date; `>=` deps with no lockfile mean a fresh install gets untested versions. **Confirmed in cycle 1:** a fresh install failed 130 tests (fastapi 0.165 vs opentelemetry-api 1.46) while local venvs passed | Automation & bots | No `dependabot.yml`; `requirements*.txt`; manual `AGENT_FILES/SDK_BUMP_*.md`; `run-tests.sh` never upgrades an existing venv, so local venvs drift behind fresh installs | 2 | 3 | 2 | 1 | 12 | done |
+| DX-2 | Nothing keeps dependencies or the SHA-pinned actions up to date; `>=` deps with no lockfile mean a fresh install gets untested versions. **Confirmed in cycle 1:** a fresh install failed 130 tests (fastapi 0.165 vs opentelemetry-api 1.46) while local venvs passed | Automation & bots | No `dependabot.yml`; `requirements*.txt`; manual `AGENT_FILES/SDK_BUMP_*.md`; `run-tests.sh` never upgrades an existing venv, so local venvs drift behind fresh installs | 2 | 3 | 2 | 1 | 12 | dropped |
 | DX-3 | No way to turn on debug logging; the level is hardcoded to INFO | Debugging | `src/main.py:212`, `src/manage.py:12`; no `--debug`/`LOG_LEVEL` in `run.sh` | 2 | 2 | 2 | 1 | 8 | open |
-| DX-4 | Bare `make` runs an interactive `read -p` menu, which hangs agents and non-TTY shells | Agentic | `Makefile`: `info: menu select`, `select:` uses `read -p` | 1 | 3 | 2 | 1 | 6 | open |
+| DX-4 | Bare `make` runs an interactive `read -p` menu, which hangs agents and non-TTY shells | Agentic | `Makefile`: `info: menu select`, `select:` uses `read -p` | 1 | 3 | 2 | 1 | 6 | dropped |
 | DX-5 | Python changes need a manual restart of `run.sh` (no auto-reload). A restart may also kill running agent sessions, so this needs care | Development | No reload option in `run.sh`/`src/main.py` | 3 | 2 | 1 | 2 | 3 | open |
 | DX-6 | Exercising the UI flow end to end needs real agents and spends tokens; there's no fake/scripted provider | Simulating | E2E README note; no fake provider in `src/agent/` (the Ollama provider is a possible cheap route) | 2 | 2 | 2 | 3 | 2.7 | open |
 | DX-7 | Releases are hand-made: tags and short GitHub notes, no CHANGELOG, no release script, no version in code | Releases & changelog | `gh release list`; no `CHANGELOG.md` | 1 | 2 | 2 | 2 | 2 | open |
@@ -23,6 +23,16 @@ Status: `open`, `picked`, `done`, `dropped` (with a reason in History).
 ## History
 
 Newest entry first.
+
+### 2026-12-05: DX-2 rolled back (cost more DX than it saved)
+- The lockfile setup fixed reproducibility but added, for a solo maintainer: two `.in` files, uv, `make lock`, a GitHub App and a weekly PR to review (753 changed lines). The actual pain, a broken fresh install, was already caught by CI (DX-1) and fixed by the one-line `opentelemetry-api<1.46` cap.
+- Restored `requirements*.txt`, `Makefile`, README, CLAUDE.md and the smoke test to their state before 98c65a8; removed `requirements*.in` and `renovate.json`. The cap stays. Tests: 1,450 passed, gate ok.
+- Lesson (now in the dx-boost skill): a fix must leave developers with less to know and do, not more.
+- Scores back to their cycle-1 values for Automation & bots (2.3), Maintaining (5.4) and Setup (7.6); they'll be re-scored with the re-aimed rubric.
+
+### 2026-12-05: DX-4 dropped (false positive)
+- The claim "bare `make` hangs agents" came from reading the Makefile, not from running it. Tested: `make < /dev/null` and `echo | make` print the numbered menu and exit 0 in under a second (`read` gets end-of-input). The menu is good DX for people, and harmless, even useful, for agents.
+- Agentic score corrected: Automatable 7 → 9, area 8.4 → 8.8.
 
 ### Cycle 2: 2026-12-05: pinned dependencies + Renovate (DX-2)
 - **Area:** Automation & bots (also Maintaining, Setup)
