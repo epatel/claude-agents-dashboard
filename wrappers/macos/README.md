@@ -57,6 +57,12 @@ make notarize
 
 The `notarize` target signs, submits to Apple, waits for approval, staples the ticket, and produces a versioned zip.
 
+### Releasing
+
+1. Bump `wrappers/macos/VERSION` (for example `1.5.4` → `1.5.5`), commit it as "Bump macOS wrapper to 1.5.5", and push.
+2. From `wrappers/macos`, build the zip: `make notarize` (or `make zip` for an unsigned build). Build after the bump commit: the zip's build number is the git commit count.
+3. Publish it: `gh release create v1.5.5 --target main --title v1.5.5 --notes "What changed for users" .build/release/AgentsDashboard_1.5.5+<build>.zip`
+
 ## Architecture
 
 ```

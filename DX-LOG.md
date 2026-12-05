@@ -9,7 +9,7 @@ Priority = Frequency × Pain × Reach ÷ Cost, each scored 1–3, so priority ra
 |---|---|---|---|---|---|---|---|---|---|---|
 | DX-12 | If an upstream release breaks a fresh install while nobody is pushing, nobody finds out until a user hits it | Keep it healthy | tried | Cycle 1: a fresh install failed 130 tests while local venvs passed; CI only runs on push/PR | 1 | 3 | 2 | 1 | 6 | done |
 | DX-3 | When something misbehaves there's no way to get more detail: logging is fixed at INFO | Debug it | inspected | `src/main.py:212`, `src/manage.py:12`; no option in `run.sh`, no env var in `src/` | 2 | 1 | 2 | 1 | 4 | done |
-| DX-13 | The release steps (bump `wrappers/macos/VERSION`, tag, write notes) aren't written down anywhere | Ship it | inspected | Release commits change only `VERSION`; no release section in the README | 1 | 1 | 1 | 1 | 1 | open |
+| DX-13 | The release steps (bump `wrappers/macos/VERSION`, tag, write notes) aren't written down anywhere | Ship it | inspected | Release commits change only `VERSION`; no release section in the README | 1 | 1 | 1 | 1 | 1 | done |
 | DX-5 | Python edits need a manual `run.sh` restart, which can also drop running agents | Make a change | inspected | No reload option; the developer doesn't feel this as pain (2026-12-05) | 3 | 1 | 1 | 2 | 1.5 | open |
 | DX-10 | No easy way to find out what's slow | Debug it | inspected | No profiling scripts; low relevance for a local tool | 1 | 1 | 1 | 2 | 0.5 | open |
 | DX-6 | Checking UI flows end to end needs real agents and costs tokens | Check it | inspected | E2E spawns real agents; the developer doesn't feel this as pain | 1 | 1 | 1 | 3 | 0.3 | open |
@@ -27,6 +27,14 @@ Status: `open`, `picked`, `done`, `dropped` (with a reason in History).
 ## History
 
 Newest entry first.
+
+### Cycle 5: 2026-12-05: release steps written down (DX-13)
+- **Journey:** Ship it
+- **Problem:** the release steps (bump VERSION, build the zip, publish) existed only in the maintainer's head and in past commits.
+- **Before → target:** reconstruct from `git show v1.5.4` and `gh release view` → three numbered steps in one place.
+- **Change:** a "Releasing" section in `wrappers/macos/README.md`: bump and commit `VERSION`, `make notarize` (or `make zip`) after the bump commit, then `gh release create … <zip>`. Paths and the zip name were checked against the wrapper Makefile.
+- **New for developers to know or do:** nothing; it documents what's already done.
+- **Result:** Ship it 7.3 → 7.8 (Clarity 6 → 8). Unverified: whether past releases used `make notarize` or `make zip` (both produce the same file name).
 
 ### Cycle 4: 2026-12-05: LOG_LEVEL for more detail (DX-3)
 - **Journey:** Debug it
