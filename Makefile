@@ -11,13 +11,14 @@ menu:
 	echo "8 make test_filter F=name   - run tests matching a name"
 	echo "9 make setup                - create venv and install deps"
 	echo "10 make update_phony        - update .PHONY in Makefile"
+	echo "11 make lock [UPGRADE=1]    - recompile requirements*.txt pins from *.in"
 
 select:
 	read -p ">>> " P ; make menu | grep "^$$P " | cut -d ' ' -f2-3 ; make menu | grep "^$$P " | cut -d ' ' -f2-3 | bash
 
 .SILENT:
 
-.PHONY: info menu select start start_at test test_smoke test_unit test_integration test_e2e test_filter setup update_phony 
+.PHONY: info menu select start start_at test test_smoke test_unit test_integration test_e2e test_filter setup lock update_phony 
 
 start:
 	./run.sh
@@ -46,6 +47,16 @@ test_filter:
 setup:
 	bash -c '. scripts/python-env.sh && ensure_venv venv'
 	venv/bin/pip install -r requirements.txt -r requirements-test.txt
+
+# Compile exact pins from requirements*.in into one lock for macOS and Linux;
+# UPGRADE=1 moves every pin to the newest allowed. Keep uv's default header:
+# Renovate re-runs the command it records.
+LOCK_FLAGS = -q --universal --python-version 3.12 $(if $(UPGRADE),--upgrade)
+
+lock:
+	command -v uv >/dev/null || { echo "make lock needs uv: https://docs.astral.sh/uv/"; exit 1; }
+	uv pip compile $(LOCK_FLAGS) requirements.in -o requirements.txt
+	uv pip compile $(LOCK_FLAGS) requirements-test.in -o requirements-test.txt
 
 update_phony:
 	echo "##### Updating .PHONY targets #####"

@@ -178,6 +178,23 @@ class TestConfigurationAndEnvironment:
                 f"Test package {package} not found in requirements-test.txt"
             )
 
+    @pytest.mark.parametrize("lock", ["requirements.txt", "requirements-test.txt"])
+    def test_requirements_are_compiled_locks(self, lock):
+        """requirements*.txt are compiled from *.in by `make lock`, never hand-edited.
+
+        Every requirement is an exact pin (or a git URL pinned to a commit), so
+        each install gets the versions CI tested.
+        """
+        content = Path(lock).read_text()
+        assert "uv pip compile" in content.splitlines()[1], f"{lock}: run `make lock` instead of editing it"
+        requirements = [
+            line.split(";")[0].strip()
+            for line in content.splitlines()
+            if line and not line.startswith((" ", "#"))
+        ]
+        loose = [req for req in requirements if "==" not in req and "@ git+" not in req]
+        assert not loose, f"{lock} has unpinned requirements {loose}: edit the .in file and run `make lock`"
+
     def test_test_directory_structure(self):
         """Test that test directories are properly structured."""
         tests_dir = Path("tests")

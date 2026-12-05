@@ -66,6 +66,8 @@ make test_filter F=cancel   # pytest -k
 make setup                  # create the venv and install dependencies
 ```
 
+Dependencies are pinned. Edit `requirements.in` / `requirements-test.in`, then run `make lock` (needs [uv](https://docs.astral.sh/uv/)) to recompile the exact pins in `requirements.txt` / `requirements-test.txt`; `make lock UPGRADE=1` moves every pin to the newest allowed version. Renovate opens a weekly PR with updated pins, and CI tests it.
+
 Your project must be a git repository, **or** a parent folder containing one or more sibling git repos (multi-repo workspace mode). Requires Python 3.12+.
 
 ### Multi-repo workspaces
