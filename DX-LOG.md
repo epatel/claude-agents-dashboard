@@ -2,27 +2,46 @@
 
 ## Backlog
 
-Priority = Frequency × Pain × Reach ÷ Effort, with each factor scored 1–3, so priority ranges from 0.3 to 27.
+Priority = Frequency × Pain × Reach ÷ Cost, each scored 1–3, so priority ranges from 0.3 to 27.
+**Cost** is the work to build the fix *plus* anything new developers must learn or do afterwards (a new tool, file, command or chore). A fix that adds ongoing work gets Cost 3.
 
-| ID | Pain point | Area | Evidence | Freq | Pain | Reach | Effort | Priority | Status |
-|---|---|---|---|---|---|---|---|---|---|
-| DX-1 | No CI runs the 1,450 tests or the code-health gate; every push to main (67 in 30 days, no PRs) relies on someone having run them locally | CI | `.github/workflows/` has only `aihealth-badge.yml`; `./run-tests.sh` takes 39 s and already includes the gate | 3 | 2 | 2 | 1 | 12 | done |
-| DX-2 | Nothing keeps dependencies or the SHA-pinned actions up to date; `>=` deps with no lockfile mean a fresh install gets untested versions. **Confirmed in cycle 1:** a fresh install failed 130 tests (fastapi 0.165 vs opentelemetry-api 1.46) while local venvs passed | Automation & bots | No `dependabot.yml`; `requirements*.txt`; manual `AGENT_FILES/SDK_BUMP_*.md`; `run-tests.sh` never upgrades an existing venv, so local venvs drift behind fresh installs | 2 | 3 | 2 | 1 | 12 | dropped |
-| DX-3 | No way to turn on debug logging; the level is hardcoded to INFO | Debugging | `src/main.py:212`, `src/manage.py:12`; no `--debug`/`LOG_LEVEL` in `run.sh` | 2 | 2 | 2 | 1 | 8 | open |
-| DX-4 | Bare `make` runs an interactive `read -p` menu, which hangs agents and non-TTY shells | Agentic | `Makefile`: `info: menu select`, `select:` uses `read -p` | 1 | 3 | 2 | 1 | 6 | dropped |
-| DX-5 | Python changes need a manual restart of `run.sh` (no auto-reload). A restart may also kill running agent sessions, so this needs care | Development | No reload option in `run.sh`/`src/main.py` | 3 | 2 | 1 | 2 | 3 | open |
-| DX-6 | Exercising the UI flow end to end needs real agents and spends tokens; there's no fake/scripted provider | Simulating | E2E README note; no fake provider in `src/agent/` (the Ollama provider is a possible cheap route) | 2 | 2 | 2 | 3 | 2.7 | open |
-| DX-7 | Releases are hand-made: tags and short GitHub notes, no CHANGELOG, no release script, no version in code | Releases & changelog | `gh release list`; no `CHANGELOG.md` | 1 | 2 | 2 | 2 | 2 | open |
-| DX-8 | Public repo with no CONTRIBUTING, issue or PR templates | Contributing | Missing `.github/ISSUE_TEMPLATE`, `PULL_REQUEST_TEMPLATE.md`, `CONTRIBUTING.md` | 1 | 1 | 2 | 1 | 2 | open |
-| DX-9 | No linter/formatter config; style is enforced only by aihealth and review | Maintaining | No ruff/flake8/pyproject config | 2 | 1 | 2 | 2 | 2 | open |
-| DX-10 | No profiling or benchmark path | Performance | No scripts; low relevance for a local tool | 1 | 1 | 1 | 2 | 0.5 | open |
-| DX-11 | Nothing checks that requirements*.txt is up to date with requirements*.in (the smoke test only checks that every line is pinned) | Maintaining | `tests/smoke/test_basic_functionality.py::test_requirements_are_compiled_locks` | 1 | 2 | 2 | 1 | 4 | open |
+| ID | Pain point (in the developer's words) | Journey | Source | Evidence | Freq | Pain | Reach | Cost | Priority | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| DX-12 | If an upstream release breaks a fresh install while nobody is pushing, nobody finds out until a user hits it | Keep it healthy | tried | Cycle 1: a fresh install failed 130 tests while local venvs passed; CI only runs on push/PR | 1 | 3 | 2 | 1 | 6 | done |
+| DX-3 | When something misbehaves there's no way to get more detail: logging is fixed at INFO | Debug it | inspected | `src/main.py:212`, `src/manage.py:12`; no option in `run.sh`, no env var in `src/` | 2 | 1 | 2 | 1 | 4 | open |
+| DX-13 | The release steps (bump `wrappers/macos/VERSION`, tag, write notes) aren't written down anywhere | Ship it | inspected | Release commits change only `VERSION`; no release section in the README | 1 | 1 | 1 | 1 | 1 | open |
+| DX-5 | Python edits need a manual `run.sh` restart, which can also drop running agents | Make a change | inspected | No reload option; the developer doesn't feel this as pain (2026-12-05) | 3 | 1 | 1 | 2 | 1.5 | open |
+| DX-10 | No easy way to find out what's slow | Debug it | inspected | No profiling scripts; low relevance for a local tool | 1 | 1 | 1 | 2 | 0.5 | open |
+| DX-6 | Checking UI flows end to end needs real agents and costs tokens | Check it | inspected | E2E spawns real agents; the developer doesn't feel this as pain | 1 | 1 | 1 | 3 | 0.3 | open |
+| DX-9 | No linter/formatter; style is kept by aihealth and review | Keep it healthy | inspected | No ruff config. A new tool to learn (Cost 3) | 1 | 1 | 1 | 3 | 0.3 | open |
+| DX-1 | No CI ran the tests or the health gate | Check it | tried | Done in cycle 1 | | | | | | done |
+| DX-2 | Fresh installs drift from tested versions | Keep it healthy | tried | Lockfile + Renovate added more burden than it removed; rolled back | | | | | | dropped |
+| DX-4 | Bare `make` hangs without a terminal | — | inspected | False: it prints the menu and exits | | | | | | dropped |
+| DX-7 | Releases are hand-made | Ship it | inspected | Replaced by DX-13 (releases are a 1-line bump; only the docs are missing) | | | | | | dropped |
+| DX-8 | No CONTRIBUTING or issue/PR templates | Work together | inspected | Solo project; Work together is n/a | | | | | | dropped |
+| DX-11 | Lock freshness check | Keep it healthy | inspected | Lockfile rolled back | | | | | | dropped |
 
+Source: `asked` (the developer said it), `tried` (reproduced), `inspected` (read from files, not reproduced).
 Status: `open`, `picked`, `done`, `dropped` (with a reason in History).
 
 ## History
 
 Newest entry first.
+
+### Cycle 3: 2026-12-05: weekly fresh-install run (DX-12)
+- **Journey:** Keep it healthy
+- **Problem:** if an upstream release breaks a fresh install while nobody is pushing, users find out first (cycle 1 found exactly this: 130 failing tests).
+- **Before → target:** breakage noticed only on the next push → noticed within a week, with an email.
+- **Change:** `schedule: cron "0 6 * * 1"` (Mondays 06:00 UTC) in `.github/workflows/tests.yml`. The same job always installs fresh.
+- **New for developers to know or do:** nothing. A failure email arrives only when something broke.
+- **Result:** the workflow parses; the job is unchanged and green on push. The first scheduled run is next Monday. Keep it healthy 7.5 → 7.8 (Trust 7 → 8).
+- **Note:** GitHub pauses scheduled workflows after 60 days without repo activity.
+
+### 2026-12-05: rescore with the re-aimed rubric (developer journeys)
+- Asked the developer what's annoying, slow or confusing: nothing in particular. Scored from inspection, reusing tried evidence (tests 39 s, CI ~2 min, fresh install ~40 s).
+- Lowest: Debug it 5.5, Make a change 7.0, Ship it 7.3, Keep it healthy 7.5. Work together is n/a (solo). Nothing in Alert.
+- Backlog translated to the new format: Cost now includes what developers must newly learn or do. DX-7, DX-8 and DX-11 dropped; DX-12 and DX-13 added.
+- Recommended next: DX-12, a weekly scheduled run of the existing Tests workflow (one line in `tests.yml`, nothing new to learn).
 
 ### 2026-12-05: DX-2 rolled back (cost more DX than it saved)
 - The lockfile setup fixed reproducibility but added, for a solo maintainer: two `.in` files, uv, `make lock`, a GitHub App and a weekly PR to review (753 changed lines). The actual pain, a broken fresh install, was already caught by CI (DX-1) and fixed by the one-line `opentelemetry-api<1.46` cap.
