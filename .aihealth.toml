@@ -2,4 +2,5 @@
 
 [scan]
 # `run` is a local, untracked launcher script, not part of the dashboard.
-exclude = ["run"]
+# `.claude/scripts/*` are copies that ast installs from epatel/ast-repo; fix them upstream.
+exclude = ["run", ".claude/scripts/*"]
