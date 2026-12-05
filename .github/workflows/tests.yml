@@ -1,0 +1,44 @@
+name: Tests
+
+# Runs the same command as local development: ./run-tests.sh (smoke, unit and
+# integration tiers plus the code-health gate). E2E tests are left out: they
+# spawn real agents and cost tokens.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-test.txt
+      # Without aihealth on PATH, run-tests.sh skips the code-health gate.
+      # Same version as the badge workflow.
+      - name: Install aihealth
+        run: python -m pip install "git+https://github.com/epatel/ai-health@v0.7.2"
+      # Tests that create commits in scratch repos need an identity.
+      - name: Configure git
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.invalid"
+          git config --global init.defaultBranch main
+      - name: Run tests
+        run: ./run-tests.sh

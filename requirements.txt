@@ -4,6 +4,10 @@ aiosqlite>=0.21.0
 jinja2>=3.1.0
 claude-agent-sdk>=0.2.165
 python-multipart>=0.0.18
+# fastapi >= 0.165 calls opentelemetry's _logs.get_logger() positionally, which
+# opentelemetry-api 1.46.0 made keyword-only (TypeError on every request).
+# Drop this cap once a fastapi release passes the arguments by keyword.
+opentelemetry-api<1.46
 # Kimi runtime (experimental, KimiAgentSession). Installed from the fork branch
 # that carries the ACP client — PyPI (<= 0.0.5) does not have it yet. Note this
 # pins kimi-cli to the minor declared in the SDK's pyproject.
